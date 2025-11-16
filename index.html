@@ -1,0 +1,156 @@
+
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>D10 Mixing Calculator (Mobile)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+      margin: 0;
+      padding: 15px;
+      background: #fafafa;
+      color: #222;
+    }
+
+    h1 {
+      font-size: 1.4rem;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .card {
+      background: white;
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+      margin-bottom: 20px;
+    }
+
+    label {
+      font-size: 1.05rem;
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 12px;
+      font-size: 1.2rem;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      box-sizing: border-box;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      font-size: 1.1rem;
+      border: none;
+      border-radius: 8px;
+      margin-top: 10px;
+      background: #0078ff;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: #555;
+    }
+
+    .result {
+      background: #f0f4ff;
+      padding: 15px;
+      border-radius: 10px;
+      margin-top: 15px;
+      line-height: 1.6;
+      font-size: 1.1rem;
+    }
+
+    .line { margin-top: 6px; }
+
+  </style>
+</head>
+
+<body>
+
+  <h1>D10 Mixing Calculator</h1>
+
+  <div class="card">
+    <label for="total">Desired final D10 volume (mL):</label>
+    <input id="total" type="number" min="1" step="any" value="500">
+
+    <button onclick="calc()">Calculate</button>
+    <button class="secondary" onclick="fillExample()">Example: 1000 mL</button>
+    <button class="secondary" onclick="clearAll()">Clear</button>
+  </div>
+
+  <div id="out" class="result" style="display:none;">
+    <div><strong>Results</strong></div>
+
+    <div id="v5" class="line"></div>
+    <div id="v50" class="line"></div>
+    <div id="g5" class="line"></div>
+    <div id="g50" class="line"></div>
+    <div id="conc" class="line"></div>
+
+    <button onclick="copyResults()">Copy Results</button>
+    <div id="copystatus" style="margin-top:8px; font-size:0.9rem;"></div>
+  </div>
+
+<script>
+function roundValue(x) {
+  if (x >= 100) return Math.round(x);
+  if (x >= 10) return Math.round(x*10)/10;
+  return Math.round(x*100)/100;
+}
+
+function calc() {
+  let total = parseFloat(document.getElementById('total').value);
+  if (!isFinite(total) || total <= 0) {
+    alert('Enter a valid total volume.');
+    return;
+  }
+
+  let v50 = total / 9.0;
+  let v5 = total - v50;
+
+  let g5 = v5 * 5.0 / 100.0;
+  let g50 = v50 * 50.0 / 100.0;
+  let totalg = g5 + g50;
+  let finalConc = totalg / total * 100.0;
+
+  document.getElementById('v5').innerHTML = "D5W (5%): <strong>" + roundValue(v5) + " mL</strong>";
+  document.getElementById('v50').innerHTML = "D50 (50%): <strong>" + roundValue(v50) + " mL</strong>";
+  document.getElementById('g5').innerHTML = "Dextrose from D5: <strong>" + (Math.round(g5*100)/100) + " g</strong>";
+  document.getElementById('g50').innerHTML = "Dextrose from D50: <strong>" + (Math.round(g50*100)/100) + " g</strong>";
+  document.getElementById('conc').innerHTML = "Final concentration: <strong>" + (Math.round(finalConc*100)/100) + "%</strong>";
+
+  document.getElementById('out').style.display = 'block';
+  document.getElementById('copystatus').textContent = "";
+}
+
+function fillExample() {
+  document.getElementById('total').value = 1000;
+  calc();
+}
+
+function clearAll() {
+  document.getElementById('total').value = "";
+  document.getElementById('out').style.display = "none";
+}
+
+function copyResults() {
+  let text = document.getElementById('out').innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    document.getElementById('copystatus').innerText = "Copied to clipboard";
+  });
+}
+</script>
+
+</body>
+</html>
